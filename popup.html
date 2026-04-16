@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mindful Break Reminder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Georgia", serif;
+      background: #faf8f4;
+      color: #2d2a25;
+      width: 270px;
+      padding: 22px 20px 18px;
+      transition: opacity 0.2s;
+    }
+
+    /* ── Disabled state dims everything except the toggle row ── */
+    body.disabled .dimmable { opacity: 0.38; pointer-events: none; }
+
+    /* ── Header ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .icon { width: 24px; height: 24px; color: #9063ae; flex-shrink: 0; }
+
+    h1 {
+      font-size: 13px;
+      font-weight: 400;
+      color: #5a5650;
+      letter-spacing: 0.02em;
+    }
+
+    /* ── Toggle switch ── */
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .toggle-label {
+      font-size: 11px;
+      color: #9a9690;
+      user-select: none;
+    }
+
+    /* Hidden native checkbox — we style the label instead */
+    #toggle-input { display: none; }
+
+    .toggle-track {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      border-radius: 10px;
+      background: #d0ccc4;
+      cursor: pointer;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+
+    #toggle-input:checked + .toggle-track { background: #9063ae; }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.25s;
+      pointer-events: none;
+    }
+
+    #toggle-input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(15px);
+    }
+
+    /* ── Stat block ── */
+    .stat-block {
+      background: #f0ece3;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: #9a9690;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .stat-value { font-size: 21px; color: #2d2a25; }
+
+    /* ── Status pill ── */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+      background: #e8ede9;
+      color: #4a7a5a;
+    }
+
+    .status-pill.paused  { background: #edebe5; color: #9a9690; }
+    .status-pill.off     { background: #edebe5; color: #b0aa9f; }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid #e8e4dc; margin: 14px 0; }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 10px;
+      color: #9a9690;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* ── Timer slider ── */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .timer-row input[type="range"] {
+      flex: 1;
+      accent-color: #9063ae;
+      cursor: pointer;
+    }
+
+    .timer-value {
+      font-size: 13px;
+      color: #2d2a25;
+      min-width: 52px;
+      text-align: right;
+    }
+
+    /* ── Preset buttons ── */
+    .preset-row { display: flex; gap: 6px; margin-bottom: 14px; }
+
+    .preset-btn {
+      flex: 1;
+      padding: 5px 0;
+      border-radius: 6px;
+      border: 1px solid #d0ccc4;
+      background: #f5f2ec;
+      color: #5a5650;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .preset-btn:hover  { background: #ebe7de; }
+    .preset-btn.active { background: #9063ae; border-color: #9063ae; color: #fff; }
+
+    /* ── Save confirmation ── */
+    #save-msg {
+      font-size: 11px;
+      color: #9063ae;
+      text-align: center;
+      min-height: 16px;
+      margin-bottom: 10px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    #save-msg.show { opacity: 1; }
+
+    /* ── Reset button ── */
+    .btn {
+      width: 100%;
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #c8d5cc;
+      background: transparent;
+      color: #9063ae;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #f0f4f1; }
+
+    footer {
+      margin-top: 14px;
+      font-size: 10px;
+      color: #c0bbb4;
+      text-align: center;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header with toggle ────────────────────────────────────────── -->
+  <header>
+    <div class="header-left">
+  <img src="icon/mylogo.png" class="icon" alt="logo">
+  <h1>Flyday!</h1>
+</div>
+
+<style>
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+
+  }
+
+  .header-left h1 {
+    font-size: 16px;
+    margin: 0;
+    color: #333;
+  }
+</style>
+    <!-- <div class="header-left">
+      <svg class="icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M32 18 C 22 24, 20 36, 32 46 C 44 36, 42 24, 32 18 Z"
+              stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+        <line x1="32" y1="44" x2="32" y2="50"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <h1>Mindful Break Reminder</h1>
+    </div> -->
+
+    <!-- Toggle — sits outside .dimmable so it stays clickable when OFF -->
+    <div class="toggle-wrap">
+      <span class="toggle-label" id="toggle-label">ON</span>
+      <input type="checkbox" id="toggle-input" checked />
+      <label class="toggle-track" for="toggle-input">
+        <span class="toggle-thumb"></span>
+      </label>
+    </div>
+  </header>
+
+  <!-- ── Everything below dims when OFF ────────────────────────────── -->
+  <div class="dimmable">
+
+    <!-- Watch time -->
+    <div class="stat-block">
+      <div class="stat-label">Active watch time (this tab)</div>
+      <div class="stat-value" id="watch-time">—</div>
+    </div>
+
+    <!-- Status pill -->
+    <div class="status-pill paused" id="status-pill">
+      <span class="dot"></span>
+      <span id="status-text">No media detected</span>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Custom timer -->
+    <div class="section-label">Remind me after</div>
+
+    <div class="timer-row">
+      <input type="range" id="timer-slider" min="5" max="180" step="5" value="60" />
+      <span class="timer-value" id="timer-display">60 min</span>
+    </div>
+
+    <div class="preset-row">
+      <button class="preset-btn" data-minutes="20">20 m</button>
+      <button class="preset-btn" data-minutes="30">30 m</button>
+      <button class="preset-btn active" data-minutes="60">1 hr</button>
+      <button class="preset-btn" data-minutes="90">90 m</button>
+      <button class="preset-btn" data-minutes="120">2 hr</button>
+    </div>
+
+    <div id="save-msg">✓ Timer saved</div>
+
+    <button class="btn" id="reset-btn">Reset current tab timer</button>
+
+  </div><!-- /.dimmable -->
+
+  <footer id="footer-note">Reminds you after 60 min of play</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

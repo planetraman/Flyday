@@ -1,0 +1,171 @@
+/*
+ * overlay.css — Mindful Break Reminder
+ * All selectors prefixed with #mbr- to avoid page collisions.
+ */
+
+/* ── Reset scope ──────────────────────────────────────────────── */
+#mbr-overlay,
+#mbr-overlay * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Georgia", "Times New Roman", serif;
+}
+
+/* ── Backdrop ─────────────────────────────────────────────────── */
+#mbr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(230, 225, 240, 0.78); /* soft purple tint */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+#mbr-overlay.mbr-visible { opacity: 1; }
+
+/* ── Card ─────────────────────────────────────────────────────── */
+#mbr-card {
+  background: #ffffff;
+  border: 1px solid #e8e0f0;
+  border-radius: 24px;
+  padding: 52px 56px 44px;
+  max-width: 460px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 8px 48px rgba(144, 99, 174, 0.12);
+  transform: translateY(24px) scale(0.98);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity  0.45s ease;
+}
+
+#mbr-overlay.mbr-visible #mbr-card {
+  transform: translateY(0) scale(1);
+}
+
+/* ── Icon ────────────────────────────────────────────────────── */
+#mbr-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#mbr-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* SVG fallback (shown via onerror if PNG missing) */
+#mbr-icon svg {
+  width: 100%;
+  height: 100%;
+  color: #9063ae;
+  display: none;
+}
+
+/* ── Typography ──────────────────────────────────────────────── */
+#mbr-title {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #1e1a2e;
+  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+#mbr-body {
+  font-size: 15px;
+  color: #5a5465;
+  line-height: 1.8;
+  margin-bottom: 36px;
+}
+
+#mbr-body strong {
+  color: #1e1a2e;
+  font-weight: 600;
+}
+
+#mbr-tip {
+  font-size: 12.5px;
+  color: #a89ab8;
+  font-style: italic;
+  margin-top: 22px;
+  line-height: 1.6;
+}
+
+/* ── Button ───────────────────────────────────────────────────── */
+#mbr-actions { display: flex; flex-direction: column; }
+
+.mbr-btn-primary {
+  width: 100%;
+  padding: 0;
+  height: 58px;                         /* fixed tall height */
+  border: none;
+  border-radius: 14px;
+  font-family: "Georgia", serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: #ffffff;
+
+  /* layered purple gradient for depth */
+  background: linear-gradient(135deg, #a272c4 0%, #9063ae 45%, #7a4f9a 100%);
+
+  /* soft glow shadow */
+  box-shadow: 0 4px 18px rgba(144, 99, 174, 0.40),
+              0 1px  4px rgba(144, 99, 174, 0.25);
+
+  /* smooth all transitions */
+  transition: transform       0.18s ease,
+              box-shadow      0.18s ease,
+              filter          0.18s ease;
+
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shine sweep on hover */
+.mbr-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg,
+    transparent 30%,
+    rgba(255,255,255,0.18) 50%,
+    transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.4s ease;
+}
+
+.mbr-btn-primary:hover::after { transform: translateX(100%); }
+
+.mbr-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(144, 99, 174, 0.50),
+              0 2px  6px rgba(144, 99, 174, 0.30);
+}
+
+.mbr-btn-primary:active {
+  transform: translateY(0px) scale(0.98);
+  box-shadow: 0 2px 10px rgba(144, 99, 174, 0.35);
+  filter: brightness(0.95);
+}
+
+/* ── Reduced-motion ───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  #mbr-overlay, #mbr-card, .mbr-btn-primary, .mbr-btn-primary::after {
+    transition: none;
+    animation: none;
+  }
+}
